@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="العملاء">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>متابعة العملاء</title>
+<style>
+:root{
+  --bg:#f4f6f7; --card:#fff; --ink:#14201f; --muted:#5d6b6a; --line:#dfe5e5;
+  --brand:#0f766e; --brand-ink:#fff; --soft:#e3f2f0;
+  --ok:#0b7a43; --ok-bg:#dff5e8; --warn:#9a5b00; --warn-bg:#fdecc8;
+  --info:#1d4f91; --info-bg:#dce9fb; --off:#55606a; --off-bg:#e6e9ec; --bad:#b3261e;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1514; --card:#18211f; --ink:#e8efee; --muted:#9db0ae; --line:#2a3735;
+    --brand:#2dd4bf; --brand-ink:#05312c; --soft:#16322f;
+    --ok:#6fe0a0; --ok-bg:#12331f; --warn:#f2c46b; --warn-bg:#3a2a0b;
+    --info:#8db8f5; --info-bg:#14284a; --off:#aab4bd; --off-bg:#263038; --bad:#ff8a80;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+  padding-bottom:96px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:var(--brand-ink);
+  padding:env(safe-area-inset-top) 16px 0}
+.top{display:flex;align-items:center;gap:8px;padding:12px 0 8px}
+.top h1{font-size:18px;margin:0;flex:1}
+.icon-btn{background:rgba(255,255,255,.18);border:0;color:inherit;border-radius:10px;
+  min-width:44px;height:44px;padding:0 12px;cursor:pointer}
+.search{display:block;width:100%;height:46px;border:0;border-radius:12px;padding:0 14px;
+  background:var(--card);color:var(--ink);outline:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;border-radius:20px;padding:8px 14px;background:rgba(255,255,255,.16);
+  color:inherit;cursor:pointer;min-height:40px}
+.tab[aria-pressed="true"]{background:var(--card);color:var(--brand);font-weight:700}
+main{padding:12px 16px;max-width:760px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--muted);font-size:14px}
+.bar .count{flex:1}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;
+  cursor:pointer;min-height:40px}
+.chip.on{background:var(--soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  margin-bottom:10px;cursor:pointer}
+.card:active{background:var(--soft)}
+.row1{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.name{font-weight:700;overflow-wrap:anywhere}
+.code{color:var(--muted);font-size:13px;white-space:nowrap}
+.phone{direction:ltr;unicode-bidi:plaintext;text-align:right;color:var(--muted);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.tag{font-size:12.5px;border-radius:8px;padding:2px 8px;background:var(--off-bg);color:var(--off)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.info{background:var(--info-bg);color:var(--info)}
+.snip{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+.more{display:block;margin:6px auto;padding:10px 22px;border-radius:12px;border:1px solid var(--brand);
+  background:none;color:var(--brand);cursor:pointer;min-height:44px}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+  width:56px;height:56px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink);
+  font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;z-index:6}
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+.scrim.open{display:block}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:21;background:var(--card);
+  border-radius:18px 18px 0 0;max-height:92vh;max-height:92dvh;-webkit-overflow-scrolling:touch;overflow:auto;display:none;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet.open{display:block}
+.sheet h2{margin:0 0 12px;font-size:18px}
+.field{margin-bottom:12px}
+.field>label,.k{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.v{white-space:pre-wrap;overflow-wrap:anywhere}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;background:var(--bg);min-height:44px}
+.field textarea{min-height:90px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{flex:1;min-width:110px;min-height:46px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);cursor:pointer;text-align:center;text-decoration:none;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.btn.danger{color:var(--bad)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:10px}
+.toast{position:fixed;inset-inline:16px;bottom:90px;background:#222;color:#fff;border-radius:12px;
+  padding:10px 14px;text-align:center;z-index:40;display:none}
+:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+
+.tag.late{background:var(--warn-bg);color:var(--bad);font-weight:700}
+[hidden]{display:none!important}
+.icon-btn.sm{padding:0 9px;min-width:0;font-size:13px}
+.fab.mic{inset-inline-start:20px;bottom:calc(86px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:22px;background:var(--card);color:var(--brand);border:1px solid var(--line)}
+#login{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:center;
+  justify-content:center;padding:20px;overflow:auto}
+#login.open{display:flex}
+.lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:22px 18px}
+.lbox h2{margin:0 0 4px;font-size:21px;color:var(--brand)}
+.lbox p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:4px 0 2px;overflow-wrap:anywhere}
+.sub{font-size:15px;font-weight:700;margin:18px 0 8px}
+.member{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.member .em{flex:1;direction:ltr;text-align:right;overflow-wrap:anywhere;font-size:14px}
+.member .rm{flex:none;border:1px solid var(--line);background:var(--card);color:var(--bad);
+  border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>متابعة العملاء</h1>
+    <button class="icon-btn sm" id="btnImport" aria-label="استيراد من Excel" title="استيراد من Excel">⬆ استيراد</button>
+    <button class="icon-btn sm" id="btnExport" aria-label="تصدير النتائج الحالية Excel" title="تصدير Excel">⬇ تصدير</button>
+    <button class="icon-btn" id="btnSettings" aria-label="الإعدادات" title="الإعدادات">⚙</button>
+  </div>
+  <input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الرقم أو الكود أو أي كلمة…" aria-label="بحث" autocomplete="off">
+  <div class="tabs" id="tabs" role="group" aria-label="الشيتات"></div>
+</header>
+
+<main>
+  <div class="bar">
+    <span class="count" id="count"></span>
+    <button class="chip" id="btnDue">📅 متابعات اليوم</button>
+    <button class="chip" id="btnFilter">فلترة ▾</button>
+    <button class="chip" id="btnClear" hidden>مسح الفلاتر</button>
+  </div>
+  <div id="list"></div>
+  <button class="more" id="more" hidden>عرض المزيد</button>
+</main>
+
+<button class="fab mic" id="btnCall" aria-label="تفريغ مكالمة" title="تفريغ مكالمة">🎙</button>
+<button class="fab" id="btnAdd" aria-label="إضافة عميل">+</button>
+<input type="file" id="fileImport" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="shFilter" role="dialog" aria-modal="true" aria-label="الفلترة">
+  <h2>الفلترة</h2>
+  <div class="field"><label for="fStatus">حالة العميل</label><select id="fStatus"></select></div>
+  <div class="field"><label for="fSubject">الموضوع</label><select id="fSubject"></select></div>
+  <div class="field"><label for="fCampaign">الحملة</label><select id="fCampaign"></select></div>
+  <div class="field"><label for="fFu">متابعة العميل</label><select id="fFu"></select></div>
+  <div class="field"><label for="fAssignee">الموظف المختص</label><select id="fAssignee"></select></div>
+  <div class="field"><label for="fBranch">الفرع</label><select id="fBranch"></select></div>
+  <div class="field"><label for="fDue">موعد المتابعة الجاية</label><select id="fDue"></select></div>
+  <div class="acts">
+    <button class="btn" id="fReset">مسح الكل</button>
+    <button class="btn primary" id="fApply">عرض النتائج</button>
+  </div>
+</section>
+
+<section class="sheet" id="shView" role="dialog" aria-modal="true" aria-label="تفاصيل العميل"></section>
+<section class="sheet" id="shEdit" role="dialog" aria-modal="true" aria-label="تعديل العميل"></section>
+<section class="sheet" id="shImport" role="dialog" aria-modal="true" aria-label="استيراد"></section>
+<section class="sheet" id="shCall" role="dialog" aria-modal="true" aria-label="تفريغ مكالمة"></section>
+<section class="sheet" id="shFile" role="dialog" aria-modal="true" aria-label="تصدير"></section>
+<section class="sheet" id="shSettings" role="dialog" aria-modal="true" aria-label="الإعدادات"></section>
+<section id="login" class="open" role="dialog" aria-modal="true" aria-label="تسجيل الدخول">
+  <div class="lbox">
+    <h2>متابعة العملاء</h2>
+    <p>سجّل دخول بالحساب اللي الأدمن عملهولك.</p>
+    <div class="field"><label for="lEmail">الإيميل</label><input id="lEmail" type="email" dir="ltr" style="text-align:right" autocomplete="username" autocapitalize="none"></div>
+    <div class="field"><label for="lPass">الباسورد</label><input id="lPass" type="password" dir="ltr" style="text-align:right" autocomplete="current-password"></div>
+    <div class="err" id="loginErr" role="alert"></div>
+    <div class="acts"><button class="btn primary" id="btnLogin">دخول</button></div>
+    <div class="acts"><button class="btn" id="loginForgot">نسيت الباسورد؟</button></div>
+    <div class="acts"><button class="btn" id="loginRetry" hidden>إعادة المحاولة</button></div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<datalist id="dlStatus"></datalist>
+<datalist id="dlSubject"></datalist>
+<datalist id="dlCampaign"></datalist>
+<datalist id="dlFu"></datalist>
+<datalist id="dlAssignee"></datalist>
+<datalist id="dlBranch"></datalist>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script id="data" type="application/json">[]</script>
+<script>
+"use strict";
+/* ---------- البيانات ---------- */
+let BASE = JSON.parse(document.getElementById("data").textContent);
+const SECURE = BASE.length === 0;   // نسخة من غير بيانات: البيانات بتتحمل من السيرفر والأرقام للأدمن بس
+let PHONES = {};
+const LS_EDITS = "crm_edits_v1", LS_ADDED = "crm_added_v1";
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+let storageOk = true;
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { storageOk = false; toast("المتصفح مش سامح بالحفظ — التعديل مؤقت"); } };
+let edits = lsGet(LS_EDITS);           // id -> حقول معدّلة
+let added = lsGet(LS_ADDED);           // id -> سجل جديد
+
+const FIELDS = [
+  ["name","الاسم"],["phone","التليفون"],["subject","الموضوع"],["status","حالة العميل"],
+  ["nextFu","موعد المتابعة الجاية"],["assignee","الموظف المختص"],["branch","الفرع"],
+  ["fu","متابعة العميل"],["campaign","الحملة"],["gov","المحافظة"],["address","عنوان العميل"],
+  ["details","تفاصيل الموضوع"],["followups","المتابعات"],["notes","ملاحظات"],
+  ["editDate","تاريخ التحرير"],["callDate","تاريخ الاتصالات"]
+];
+
+const norm = s => String(s || "").toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+  .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+  .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const digits = s => String(s || "").replace(/\D/g, "");
+
+/* ---------- إخفاء الأرقام عن غير الأدمن ---------- */
+const MASKED = ["name", "details", "followups", "notes", "address"];
+const maskNums = s => String(s || "").replace(/\+?\d[\d\s\-]{7,}\d/g, m =>
+  (m.replace(/\D/g, "").length >= 9 && (/^[+0]/.test(m) || /^\d+$/.test(m))) ? "••••••••" : m);
+const vis = s => isAdmin ? String(s || "") : maskNums(s);
+
+const STATUSES = ["يحتاج متابعة","مهتم","تكلفة","تم إبلاغه بالتكلفة","تحت الدراسة","فني","مؤجل","ينتظر رد","تم التعاقد","محافظات","رقم دولي","محفوظ","مغلق"];
+const SUBJECTS = ["تصالح","قضايا عقارات","تأسيس شركات","تسجيل شهر عقاري","استفسار عام","ابتزاز الكتروني","نصب الكتروني","نصب واحتيال","استشارة قانونية","قضايا مدني","قضايا اسرة","رخص","مراجعة عقد","ميراث","توظيف","غير مصنف"];
+const STATUS_MAP = { "متابعه": "يحتاج متابعة", "متابعة": "يحتاج متابعة", "محتاج متابعه": "يحتاج متابعة", "محتاج متابعة": "يحتاج متابعة",
+  "تكلفه": "تكلفة", "يحتاج تكلفه": "تكلفة", "يحتاج تكلفة": "تكلفة" };
+const SUBJECT_MAP = { "ميرات": "ميراث", "تأسيس": "تأسيس شركات" };
+const normPhone = p => { p = String(p || "").trim(); const m = p.replace(/[\s\-]/g, "").match(/^(?:\+?20)?0?(1[0125]\d{8})$/); return m ? "+20" + m[1] : p; };
+const cleanStaff = s => String(s || "").replace(/^\s*أ(?:\s*\.\s*|\s+)/, "").trim();
+function derive(r) {
+  const n = String(r.notes || "");
+  if (!r.assignee) { const m = n.match(/الموظف المختص:\s*([^|]+)/); if (m) r.assignee = cleanStaff(m[1]); }
+  if (!r.branch) { const m = n.match(/الفرع:\s*([^|]+)/); if (m) r.branch = m[1].trim(); }
+  if (STATUS_MAP[r.status]) r.status = STATUS_MAP[r.status];
+  if (SUBJECT_MAP[r.subject]) r.subject = SUBJECT_MAP[r.subject];
+  r.phone = normPhone(r.phone);
+  return r;
+}
+
+let ALL = [];
+function rebuild() {
+  const withPhone = r => PHONES[r.id] != null ? Object.assign(r, { phone: PHONES[r.id] }) : r;
+  ALL = BASE.map(r => derive(withPhone(Object.assign({}, r, edits[r.id] || {}, { _edited: !!edits[r.id] }))))
+    .concat(Object.values(added).map(r => derive(withPhone(Object.assign({}, r, edits[r.id] || {}, { _new: true })))));
+  for (const r of ALL) {
+    r._s = norm([r.code, vis(r.name), r.subject, vis(r.details), vis(r.followups), vis(r.address), r.gov, r.status,
+      r.fu, r.campaign, vis(r.notes), r.assignee, r.branch, r.nextFu].join(" ")) + (isAdmin ? " " + digits(r.phone) : "");
+  }
+  fillFilters();
+}
+
+/* ---------- الحالة ---------- */
+const S = { q: "", sheet: "", status: "", subject: "", campaign: "", fu: "", assignee: "", branch: "", due: "", shown: 40 };
+let current = [];
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function dueState(r) {
+  if (!r.nextFu) return "none";
+  const t0 = ymd(new Date());
+  if (r.nextFu < t0) return "over";
+  if (r.nextFu === t0) return "today";
+  const w = new Date(); w.setDate(w.getDate() + 7);
+  return r.nextFu <= ymd(w) ? "week" : "later";
+}
+const DUE_OPTS = [["", "الكل"], ["tl", "النهارده + المتأخرة"], ["over", "متأخرة"], ["today", "النهارده"], ["week", "خلال 7 أيام"], ["none", "من غير موعد"]];
+
+function matches(r) {
+  if (S.sheet && r.sheet !== S.sheet) return false;
+  if (S.status && r.status !== S.status) return false;
+  if (S.subject && r.subject !== S.subject) return false;
+  if (S.campaign && r.campaign !== S.campaign) return false;
+  if (S.fu && r.fu !== S.fu) return false;
+  if (S.assignee && r.assignee !== S.assignee) return false;
+  if (S.branch && r.branch !== S.branch) return false;
+  if (S.due) { const d = dueState(r); if (S.due === "tl" ? !(d === "over" || d === "today") : d !== S.due) return false; }
+  if (S.q) {
+    // رقم مكتوب بأي شكل (+20 100 … أو 0100 …) يتحول لأرقام بس
+    const qn = S.q.replace(/\+?\d[\d\s\-]{6,}\d/g, m => digits(m));
+    const words = norm(qn).split(/\s+/).filter(Boolean);
+    for (const w of words) {
+      if (r._s.includes(w)) continue;
+      if (/^\d{6,}$/.test(w) && r._s.includes(w.replace(/^0+/, ""))) continue;
+      return false;
+    }
+  }
+  return true;
+}
+
+/* ---------- عرض ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function statusClass(s) {
+  if (/تعاقد|مهتم|فعلي|محفوظ/.test(s)) return "ok";
+  if (/متابع|محتاج|يحتاج|تكلف|فني/.test(s)) return "warn";
+  if (/مؤجل|موعد|زياره|زيارة/.test(s)) return "info";
+  return "";
+}
+
+function renderTabs() {
+  const tabs = $("tabs");
+  tabs.replaceChildren();
+  const names = [...new Set(ALL.map(r => r.sheet))];
+  const mk = (label, val) => {
+    const n = ALL.filter(r => !val || r.sheet === val).length;
+    const b = el("button", "tab", `${label} (${n})`);
+    b.setAttribute("aria-pressed", String(S.sheet === val));
+    b.onclick = () => { S.sheet = val; S.shown = 40; renderTabs(); render(); };
+    tabs.append(b);
+  };
+  mk("الكل", "");
+  names.forEach(n => mk(n, n));
+}
+
+function render() {
+  current = ALL.filter(matches);
+  if (S.due && S.due !== "none") current.sort((a, b) => String(a.nextFu).localeCompare(String(b.nextFu)));
+  const list = $("list");
+  list.replaceChildren();
+  const active = ["status","subject","campaign","fu","assignee","branch","due"].filter(k => S[k]).length;
+  $("btnFilter").classList.toggle("on", active > 0);
+  $("btnFilter").textContent = active ? `فلترة (${active}) ▾` : "فلترة ▾";
+  $("btnClear").hidden = !(active || S.q);
+  const dn = ALL.filter(r => { const d = dueState(r); return d === "over" || d === "today"; }).length;
+  $("btnDue").textContent = `📅 متابعات اليوم (${dn.toLocaleString("ar-EG")})`;
+  $("btnDue").classList.toggle("on", S.due === "tl");
+  $("count").textContent = `${current.length.toLocaleString("ar-EG")} عميل`;
+  if (!current.length) { list.append(el("div", "empty", "مفيش نتائج مطابقة")); $("more").hidden = true; return; }
+  const frag = document.createDocumentFragment();
+  for (const r of current.slice(0, S.shown)) frag.append(card(r));
+  list.append(frag);
+  $("more").hidden = current.length <= S.shown;
+}
+
+function card(r) {
+  const c = el("div", "card");
+  c.tabIndex = 0; c.setAttribute("role", "button");
+  const top = el("div", "row1");
+  const left = el("div");
+  left.append(el("div", "name", vis(r.name) || "(بدون اسم)"));
+  if (r.phone && isAdmin) left.append(el("div", "phone", r.phone));
+  top.append(left, el("div", "code", `${r.sheet} · ${r.code || "—"}`));
+  const tags = el("div", "tags");
+  if (r.status) tags.append(el("span", "tag " + statusClass(r.status), r.status));
+  if (r.subject) tags.append(el("span", "tag", r.subject));
+  if (r.campaign) tags.append(el("span", "tag", r.campaign));
+  if (r.assignee) tags.append(el("span", "tag", "👤 " + r.assignee));
+  if (r.branch) tags.append(el("span", "tag", "📍 " + r.branch));
+  if (r.nextFu) { const d = dueState(r); tags.append(el("span", "tag " + (d === "over" ? "late" : d === "today" ? "warn" : "info"), (d === "over" ? "متأخرة · " : d === "today" ? "النهارده · " : "") + "📅 " + r.nextFu)); }
+  if (r.fu) tags.append(el("span", "tag info", r.fu));
+  if (r._edited || r._new) tags.append(el("span", "tag warn", r._new ? "جديد" : "معدّل"));
+  c.append(top, tags);
+  const snip = vis(r.details || r.followups || r.notes);
+  if (snip) c.append(el("div", "snip", snip));
+  const open = () => openView(r.id);
+  c.onclick = open;
+  c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+  return c;
+}
+
+/* ---------- الفلاتر ---------- */
+function fillSelect(sel, key, placeholder) {
+  const counts = new Map();
+  for (const r of ALL) if (r[key]) counts.set(r[key], (counts.get(r[key]) || 0) + 1);
+  sel.replaceChildren(new Option(placeholder, ""));
+  [...counts.entries()].sort((a, b) => b[1] - a[1])
+    .forEach(([v, n]) => sel.append(new Option(`${v} (${n})`, v)));
+  sel.value = S[sel.dataset.k] || "";
+}
+function fillFilters() {
+  const map = [["fStatus","status","كل الحالات"],["fSubject","subject","كل المواضيع"],
+               ["fCampaign","campaign","كل الحملات"],["fFu","fu","الكل"],
+               ["fAssignee","assignee","كل الموظفين"],["fBranch","branch","كل الفروع"]];
+  for (const [id, k, ph] of map) { $(id).dataset.k = k; fillSelect($(id), k, ph); }
+  const fd = $("fDue"); if (!fd.options.length) DUE_OPTS.forEach(([v, l]) => fd.append(new Option(l, v))); fd.value = S.due || "";
+  for (const [dl, k] of [["dlStatus","status"],["dlSubject","subject"],["dlCampaign","campaign"],["dlFu","fu"],["dlAssignee","assignee"],["dlBranch","branch"]]) {
+    $(dl).replaceChildren(...[...new Set(ALL.map(r => r[k]).filter(Boolean))].map(v => new Option(v)));
+  }
+}
+
+/* ---------- نوافذ ---------- */
+let openSheet = null, lastFocus = null, histPushed = false;
+function openSh(id) {
+  closeSh(true, true);
+  lastFocus = document.activeElement;
+  $(id).classList.add("open"); $("scrim").classList.add("open"); openSheet = id;
+  $(id).scrollTop = 0;
+  if (!histPushed) { try { history.pushState({ sh: 1 }, ""); histPushed = true; } catch (e) {} }
+}
+function closeSh(silent, keep) {
+  if (!openSheet) return;
+  $(openSheet).classList.remove("open"); $("scrim").classList.remove("open"); openSheet = null;
+  if (!keep && histPushed) { histPushed = false; try { history.back(); } catch (e) {} }
+  if (!silent && lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$("scrim").onclick = () => closeSh();
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSh(); });
+window.addEventListener("popstate", () => { histPushed = false; closeSh(false, true); });
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = "none", 2600);
+}
+
+function waNumber(p) {
+  let d = digits(p);
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("01") && d.length === 11) d = "2" + d;
+  return d;
+}
+
+function openView(id) {
+  const r = ALL.find(x => x.id === id); if (!r) return;
+  const sh = $("shView"); sh.replaceChildren();
+  sh.append(el("h2", null, vis(r.name) || "(بدون اسم)"));
+  const acts = el("div", "acts");
+  if (r.phone && isAdmin) {
+    const call = el("a", "btn primary", "📞 اتصال"); call.href = "tel:" + r.phone.replace(/[^\d+]/g, "");
+    const wa = el("a", "btn", "💬 واتساب"); wa.href = "https://wa.me/" + waNumber(r.phone);
+    wa.target = "_blank"; wa.rel = "noopener";
+    const cp = el("button", "btn", "نسخ الرقم");
+    cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(r.phone); toast("تم نسخ الرقم"); return; } catch (e) {}
+      try {
+        const ta = el("textarea"); ta.value = r.phone; ta.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px";
+        document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, 99);
+        const okc = document.execCommand("copy"); ta.remove();
+        toast(okc ? "تم نسخ الرقم" : "النسخ مش متاح هنا");
+      } catch (e) { toast("النسخ مش متاح هنا"); }
+    };
+    acts.append(call, wa, cp);
+  }
+  sh.append(acts);
+  const meta = el("div", "field");
+  meta.append(el("span", "k", "الشيت / الكود"), el("div", "v", `${r.sheet} · ${r.code || "—"}`));
+  sh.append(meta);
+  for (const [k, label] of FIELDS) {
+    if (k === "name" || k === "phone" || !r[k]) continue;
+    const f = el("div", "field");
+    f.append(el("span", "k", label), el("div", "v", vis(r[k])));
+    sh.append(f);
+  }
+  if (r.lastBy) {
+    const lf = el("div", "field");
+    lf.append(el("span", "k", "آخر تعديل"), el("div", "v", `${r.lastBy} · ${new Date(r.lastAt).toLocaleString("ar-EG")}`));
+    sh.append(lf);
+  }
+  const a2 = el("div", "acts");
+  const eb = el("button", "btn primary", "✏️ تعديل"); eb.onclick = () => openEdit(id);
+  const cb = el("button", "btn", "إغلاق"); cb.onclick = () => closeSh();
+  a2.append(eb, cb);
+  if (isAdmin && db) { const lg = el("button", "btn", "📜 سجل التعديلات"); lg.onclick = () => showLog(id, sh, lg); a2.append(lg); }
+  sh.append(a2);
+  openSh("shView");
+}
+
+async function showLog(id, sh, btn) {
+  btn.disabled = true;
+  let box = $("logBox"); if (!box) { box = el("div", "field"); box.id = "logBox"; sh.append(box); }
+  box.textContent = "جاري التحميل…";
+  try {
+    const snap = await db.collection("log").where("id", "==", id).get();
+    const rows = []; snap.forEach(d => rows.push(d.data()));
+    rows.sort((a, b) => b.at - a.at);
+    box.replaceChildren(el("span", "k", "سجل التعديلات"));
+    if (!rows.length) box.append(el("div", "v", "مفيش تعديلات مسجلة"));
+    const lbl = Object.fromEntries(FIELDS);
+    rows.slice(0, 30).forEach(x => {
+      const tx = Object.entries(x.ch || {}).map(([k, v]) => `${lbl[k] || k}: «${v[0]}» ← «${v[1]}»`).join("\n");
+      box.append(el("div", "v", `${new Date(x.at).toLocaleString("ar-EG")} · ${x.by}\n${tx}\n`));
+    });
+  } catch (e) { box.textContent = errMsg(e); }
+  btn.disabled = false;
+}
+
+const FORM = [
+  ["name","الاسم","input"],["phone","التليفون","input"],["subject","الموضوع","select","SUBJECTS"],
+  ["status","حالة العميل","select","STATUSES"],["nextFu","موعد المتابعة الجاية","date"],
+  ["assignee","الموظف المختص","input","dlAssignee"],["branch","الفرع","input","dlBranch"],
+  ["fu","متابعة العميل","input","dlFu"],
+  ["campaign","الحملة","input","dlCampaign"],["gov","المحافظة","input"],["address","عنوان العميل","input"],
+  ["details","تفاصيل الموضوع","textarea"],["followups","المتابعات","textarea"],["notes","ملاحظات","textarea"]
+];
+const newCode = () => "N" + Date.now().toString(36).slice(-5).toUpperCase();
+function openEdit(id, pre) {
+  pre = pre || {};
+  const isNew = !id;
+  const r = isNew ? { sheet: S.sheet || ALL[0]?.sheet || "جديد" } : ALL.find(x => x.id === id);
+  const sh = $("shEdit"); sh.replaceChildren();
+  sh.append(el("h2", null, isNew ? "إضافة عميل" : "تعديل: " + vis(r.name)));
+  sh.append(el("div", "note", "التعديلات بتتزامن مع الفريق كله (مش بترجع للإكسل)."));
+  const inputs = {};
+  if (isNew) {
+    const f = el("div", "field"); const l = el("label", null, "الشيت"); l.htmlFor = "e_sheet";
+    const s = el("select"); s.id = "e_sheet";
+    [...new Set(ALL.map(x => x.sheet))].forEach(n => s.append(new Option(n, n)));
+    s.value = pre.sheet || r.sheet; f.append(l, s); sh.append(f); inputs.sheet = s;
+  }
+  for (const [k, label, type, dl] of FORM) {
+    if (k === "phone" && !isAdmin && !isNew) continue;   // غير الأدمن مايشوفش ولا يعدل رقم عميل موجود
+    const f = el("div", "field"); const l = el("label", null, label); l.htmlFor = "e_" + k;
+    const cur = (pre[k] != null ? pre[k] : (MASKED.includes(k) ? vis(r[k]) : r[k])) || "";
+    const i = el(type === "textarea" ? "textarea" : type === "select" ? "select" : "input");
+    if (type === "date") i.type = "date";
+    if (type === "select") {
+      const opts = [""].concat(dl === "SUBJECTS" ? SUBJECTS : STATUSES);
+      if (cur && !opts.includes(cur)) opts.push(cur);
+      opts.forEach(o => i.append(new Option(o || "—", o)));
+    }
+    i.id = "e_" + k; i.value = cur;
+    if (dl && type !== "select") i.setAttribute("list", dl);
+    if (k === "phone") { i.type = "tel"; i.dir = "ltr"; i.style.textAlign = "right"; }
+    f.append(l, i); sh.append(f); inputs[k] = i;
+  }
+  const acts = el("div", "acts");
+  const save = el("button", "btn primary", "حفظ");
+  save.onclick = () => {
+    const vals = {}; for (const k in inputs) vals[k] = inputs[k].value.trim();
+    let fuDelta = null; const origFu = String(r.followups || "");
+    if (!isNew) {
+      if (!isAdmin) {
+        // الحقول اللي اتعرضت مخفية: لو ما اتغيرتش ما تتكتبش، ولو اتضاف عليها نكمّل على الأصل
+        for (const k of MASKED) {
+          if (!(k in vals)) continue;
+          const orig = String(r[k] || ""), m = vis(orig).trim();
+          if (vals[k] === m) delete vals[k];
+          else if (m && vals[k].startsWith(m)) vals[k] = orig.replace(/\s+$/, "") + vals[k].slice(m.length);
+        }
+      }
+      // نحفظ بس الحقول اللي اتغيرت (عشان تعديل زميلك في حقل تاني ما يتمسحش)
+      for (const k of Object.keys(vals)) if (vals[k] === String(r[k] || "")) delete vals[k];
+      if (!Object.keys(vals).length) { closeSh(true); toast("مفيش تغيير"); return; }
+      if ("followups" in vals) {
+        const o = origFu.replace(/\s+$/, "");
+        if (o && vals.followups.startsWith(o) && vals.followups.length > o.length) fuDelta = vals.followups.slice(o.length).replace(/^\s+/, "");
+      }
+    }
+    if (isNew) {
+      if (!vals.name && !vals.phone) { toast("اكتب الاسم أو الرقم"); return; }
+      const pk = digits(vals.phone).slice(-10);
+      const dup = pk.length >= 9 && ALL.find(x => digits(x.phone).slice(-10) === pk);
+      if (dup && !confirm(`الرقم ده مسجل قبل كده للعميل «${vis(dup.name) || "بدون اسم"}» (${dup.sheet} · ${dup.code}). تضيفه برضه؟`)) return;
+      const nid = "new-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5);
+      added[nid] = Object.assign({ id: nid, code: newCode() }, vals, stamp());
+      cloudSet("added", nid, added[nid]);
+    } else if (r._new) {
+      added[id] = Object.assign({}, added[id], vals, stamp()); cloudSave("added", id, vals, fuDelta, origFu);
+    } else {
+      edits[id] = Object.assign({}, edits[id] || {}, vals, stamp()); cloudSave("edits", id, vals, fuDelta, origFu);
+    }
+    if (!isNew) cloudLog(id, r, vals);
+    rebuild(); renderTabs(); render(); closeSh(true); toast("تم الحفظ");
+  };
+  const cancel = el("button", "btn", "إلغاء"); cancel.onclick = () => closeSh();
+  acts.append(save, cancel);
+  if (!isNew) {
+    const del = el("button", "btn danger", r._new ? "حذف العميل" : "استرجاع الأصل");
+    del.hidden = !(r._new || r._edited);
+    del.onclick = () => {
+      if (!confirm(r._new ? "حذف العميل ده؟" : "الرجوع للبيانات الأصلية من الشيت؟")) return;
+      if (r._new) { delete added[id]; delete edits[id]; cloudDel("added", id); cloudDel("edits", id); if (SECURE && isAdmin) cloudDel("phones", id); }
+      else { delete edits[id]; cloudDel("edits", id); }
+      rebuild(); renderTabs(); render(); closeSh(true);
+    };
+    acts.append(del);
+  }
+  sh.append(acts);
+  openSh("shEdit");
+}
+
+/* ---------- تصدير CSV ---------- */
+const outVal = (r, k) => k === "phone" ? (isAdmin ? r.phone : "") : (MASKED.includes(k) ? vis(r[k]) : r[k]);
+function exportCsv() {
+  const cols = [["sheet","الشيت"],["code","الكود"],...FIELDS];
+  const q = v => { v = String(v || ""); if (/^[=@]/.test(v) || (/^[+\-]/.test(v) && !/^[+\-]?[\d\s]+$/.test(v))) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const lines = [cols.map(c => q(c[1])).join(",")]
+    .concat(current.map(r => cols.map(c => q(outVal(r, c[0]))).join(",")));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  return deliverFile(blob, "clients-" + new Date().toISOString().slice(0, 10) + ".csv", current.length);
+}
+
+const isTouchDevice = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let fileUrl = null;
+async function deliverFile(blob, name, count) {
+  let file = null; try { file = new File([blob], name, { type: blob.type }); } catch (e) {}
+  const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  const touch = isTouchDevice();
+  if (touch && canShare) {   // آيفون/أندرويد: قائمة المشاركة (حفظ في الملفات / Excel / واتساب)
+    try { await navigator.share({ files: [file], title: "متابعة العملاء" }); toast(`تم تجهيز ${count} سجل`); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  if (!touch) {              // كمبيوتر: تنزيل مباشر
+    try {
+      const u = URL.createObjectURL(blob), a = el("a"); a.href = u; a.download = name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 60000);
+      toast(`تم تجهيز ${count} سجل`); return;
+    } catch (e) {}
+  }
+  showFileSheet(blob, name, file, canShare, count);   // المتصفح منع المشاركة/التنزيل: زراير بلمسة جديدة
+}
+function showFileSheet(blob, name, file, canShare, count) {
+  if (fileUrl) URL.revokeObjectURL(fileUrl);
+  fileUrl = URL.createObjectURL(blob);
+  const sh = $("shFile"); sh.replaceChildren();
+  sh.append(el("h2", null, "الملف جاهز ✅"), el("div", "note", `${count} سجل. على الآيفون: اضغط «مشاركة» ثم «حفظ في الملفات» أو افتحه في Excel.`));
+  const acts = el("div", "acts");
+  if (canShare) {
+    const sb = el("button", "btn primary", "📤 مشاركة / حفظ");
+    sb.onclick = async () => { try { await navigator.share({ files: [file], title: "متابعة العملاء" }); } catch (e) { if (!e || e.name !== "AbortError") toast("المشاركة مش متاحة، جرّب التنزيل"); } };
+    acts.append(sb);
+  }
+  const dl = el("a", "btn" + (canShare ? "" : " primary"), "⬇ تنزيل الملف"); dl.href = fileUrl; dl.download = name;
+  const op = el("a", "btn", "🔍 فتح الملف"); op.href = fileUrl; op.target = "_blank"; op.rel = "noopener";
+  const cl = el("button", "btn", "إغلاق"); cl.onclick = () => closeSh();
+  acts.append(dl, op, cl); sh.append(acts);
+  openSh("shFile");
+}
+
+/* ---------- الربط مع Firebase (دخول + مزامنة) ---------- */
+// ← الصق هنا إعدادات Firebase (Project settings ← Your apps ← firebaseConfig)
+const FB_CONFIG = {
+  apiKey: "AIzaSyAVRHGguiUChPEcaX85SvUXxXYiC4MFZac",
+  authDomain: "client-app-52f29.firebaseapp.com",
+  projectId: "client-app-52f29",
+  storageBucket: "client-app-52f29.firebasestorage.app",
+  messagingSenderId: "307429430515",
+  appId: "1:307429430515:web:5e5cb1be7078053de05386"
+};
+const ADMIN_EMAIL = "kareemttttttttt@gmail.com";
+const LS_MIG = "crm_cloud_migrated_v1";
+let auth = null, db = null, isAdmin = false, me = "", unsubs = [];
+
+const stamp = () => ({ lastBy: me, lastAt: Date.now() });
+function cloudSet(col, id, data) {
+  if (!db) return;
+  let d = data;
+  if (SECURE && "phone" in data) {
+    d = Object.assign({}, data); const ph = d.phone; delete d.phone;
+    if (ph) db.collection("phones").doc(id).set({ phone: ph }, { merge: true }).catch(e => toast(errMsg(e)));
+  }
+  db.collection(col).doc(id).set(d).catch(e => toast(errMsg(e)));
+}
+// حفظ تعديل على عميل موجود: بيدمج الحقول المتغيرة بس، والمتابعات الجديدة بتتضاف آخر المتابعات الحالية على السيرفر
+async function cloudSave(col, id, vals, fuDelta, origFu) {
+  if (!db) return;
+  const data = Object.assign({}, vals, stamp());
+  if (SECURE && "phone" in data) {
+    const ph = data.phone; delete data.phone;
+    db.collection("phones").doc(id).set({ phone: ph }, { merge: true }).catch(e => toast(errMsg(e)));
+  }
+  const ref = db.collection(col).doc(id);
+  try {
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(ref), cur = snap.exists ? snap.data() : {};
+      const d = Object.assign({}, data);
+      if (fuDelta != null) {
+        const base = (cur.followups != null ? cur.followups : origFu) || "";
+        d.followups = (base ? base.replace(/\s+$/, "") + "\n" : "") + fuDelta;
+      }
+      tx.set(ref, d, { merge: true });
+    });
+  } catch (e) {
+    if (e && e.code === "permission-denied") { toast(errMsg(e)); return; }
+    ref.set(data, { merge: true }).catch(er => toast(errMsg(er)));   // مفيش نت: احفظ محلياً وهيتزامن بعدين
+  }
+}
+function cloudLog(id, r, vals) {
+  if (!db) return;
+  const ch = {};
+  for (const k in vals) ch[k] = [String(r[k] || "").slice(0, 500), String(vals[k] || "").slice(0, 500)];
+  if (Object.keys(ch).length) db.collection("log").add({ id, by: me, at: Date.now(), ch }).catch(() => {});
+}
+function cloudDel(col, id) { if (db) db.collection(col).doc(id).delete().catch(e => toast(errMsg(e))); }
+
+function errMsg(e) {
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return "الإيميل أو الباسورد غلط";
+  if (c === "auth/too-many-requests") return "محاولات كتير، استنى شوية وجرّب تاني";
+  if (c === "auth/network-request-failed") return "مفيش اتصال بالنت";
+  if (c === "auth/weak-password") return "الباسورد ضعيف (6 حروف على الأقل)";
+  if (c === "auth/operation-not-allowed") return "فعّل Email/Password من Authentication في Firebase";
+  if (c === "exists-wrong-pass") return "الإيميل ده مسجل قبل كده. اكتب نفس الباسورد القديم بتاعه، أو غيّره من Firebase Console";
+  if (c === "exists-no-pass") return "الإيميل ده مسجل قبل كده. اكتب باسورده الحالي عشان يتضاف كعضو";
+  if (c === "permission-denied") return "مفيش صلاحية. اتأكد من قواعد الأمان في Firestore";
+  return "حصل خطأ: " + (c || (e && e.message) || e);
+}
+
+const loginMsg = (t, retry) => { $("loginErr").textContent = t || ""; $("loginRetry").hidden = !retry; };
+function showLogin(msg) { closeSh(true); $("login").classList.add("open"); $("btnLogin").disabled = false; loginMsg(msg); }
+function hideLogin() { $("login").classList.remove("open"); $("lPass").value = ""; loginMsg(""); }
+function applyRole() { $("btnImport").hidden = !isAdmin; $("btnExport").hidden = !isAdmin; }
+function refreshAll() { applyRole(); rebuild(); renderTabs(); render(); }
+function stopSync() { unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = []; }
+
+function startSync() {
+  stopSync();
+  const onErr = e => { if (e && e.code === "permission-denied") { toast("حسابك اتوقف من الأدمن"); doLogout(); } };
+  const watch = (name, apply) => db.collection(name).onSnapshot(snap => {
+    const o = {}; snap.forEach(d => { o[d.id] = d.data(); });
+    apply(o); refreshAll();
+  }, onErr);
+  unsubs.push(watch("edits", o => { edits = o; lsSet(LS_EDITS, o); }));
+  unsubs.push(watch("added", o => { added = o; lsSet(LS_ADDED, o); }));
+  if (SECURE) {
+    unsubs.push(watch("base", o => { BASE = Object.values(o).sort((a, b) => (a.ord || 0) - (b.ord || 0)); }));
+    if (isAdmin) unsubs.push(watch("phones", o => { PHONES = {}; for (const k in o) PHONES[k] = o[k].phone; }));
+  }
+}
+
+// أول مرة بعد التحديث: ارفع اللي كان متخزن على الموبايل ده (لو مش موجود على السيرفر)
+async function migrateLocal() {
+  try { if (localStorage.getItem(LS_MIG)) return; } catch (e) { return; }
+  try {
+    const le = lsGet(LS_EDITS), la = lsGet(LS_ADDED);
+    const jobs = [];
+    for (const [col, obj] of [["edits", le], ["added", la]]) {
+      const ids = Object.keys(obj);
+      if (!ids.length) continue;
+      const have = new Set((await db.collection(col).get()).docs.map(d => d.id));
+      ids.filter(i => !have.has(i)).forEach(i => jobs.push([col, i, obj[i]]));
+    }
+    for (let i = 0; i < jobs.length; i += 400) {
+      const b = db.batch();
+      jobs.slice(i, i + 400).forEach(([col, id, data]) => b.set(db.collection(col).doc(id), data));
+      await b.commit();
+    }
+    localStorage.setItem(LS_MIG, "1");
+  } catch (e) { /* هيحاول تاني في الدخول الجاي */ }
+}
+
+async function onUser(u) {
+  if (!u) {
+    stopSync(); isAdmin = false; me = "";
+    edits = {}; added = {}; PHONES = {}; if (SECURE) BASE = [];
+    try { localStorage.removeItem(LS_EDITS); localStorage.removeItem(LS_ADDED); } catch (e) {}
+    refreshAll(); showLogin(); return;
+  }
+  const email = (u.email || "").toLowerCase();
+  const admin = email === ADMIN_EMAIL.toLowerCase();
+  if (!admin) {
+    try {
+      const d = await db.collection("members").doc(u.uid).get();
+      if (!d.exists) { try { localStorage.removeItem("crm_m_" + u.uid); } catch (e2) {} await auth.signOut(); showLogin("حسابك مش مضاف كعضو. كلّم الأدمن."); return; }
+      try { localStorage.setItem("crm_m_" + u.uid, "1"); } catch (e2) {}
+    } catch (e) {
+      if (e && e.code === "permission-denied") { await auth.signOut(); showLogin("حسابك مش مضاف كعضو. كلّم الأدمن."); return; }
+      // مفيش نت: كمّل بس لو العضوية اتأكدت قبل كده على الجهاز ده
+      let known = false; try { known = !!localStorage.getItem("crm_m_" + u.uid); } catch (e2) {}
+      if (!known) { await auth.signOut(); showLogin("مقدرتش أتأكد من العضوية. اتأكد من النت وجرّب تاني."); return; }
+    }
+  }
+  isAdmin = admin; me = email;
+  hideLogin(); refreshAll();
+  if (!SECURE) await migrateLocal();
+  startSync();
+}
+
+async function doLogin() {
+  const e = $("lEmail").value.trim(), p = $("lPass").value;
+  if (!e || !p) { loginMsg("اكتب الإيميل والباسورد"); return; }
+  $("btnLogin").disabled = true; loginMsg("");
+  try { await auth.signInWithEmailAndPassword(e, p); }
+  catch (er) { loginMsg(errMsg(er)); }
+  $("btnLogin").disabled = false;
+}
+async function doLogout() {
+  stopSync();
+  try { if (auth) await auth.signOut(); } catch (e) {}
+  // امسح نسخة البيانات المخزنة على الجهاز (مهم لو الموبايل مشترك)
+  try { if (db) { await db.terminate(); await db.clearPersistence(); } } catch (e) {}
+  try { localStorage.removeItem(LS_EDITS); localStorage.removeItem(LS_ADDED); } catch (e) {}
+  location.reload();
+}
+
+/* ---------- الإعدادات ---------- */
+function openSettings() {
+  const sh = $("shSettings"); sh.replaceChildren();
+  sh.append(el("h2", null, "الإعدادات"));
+  const who = el("div", "field");
+  who.append(el("span", "k", "الحساب الحالي"), el("div", "v", me + (isAdmin ? " (أدمن)" : "")));
+  who.lastChild.style.direction = "ltr"; who.lastChild.style.textAlign = "right";
+  sh.append(who);
+  const cp = el("button", "btn", "🔑 تغيير الباسورد (يوصلك رابط على الإيميل)");
+  cp.onclick = async () => { try { await auth.sendPasswordResetEmail(me); toast("اتبعتلك رابط تغيير الباسورد على الإيميل"); } catch (e) { toast(errMsg(e)); } };
+  const cpa = el("div", "acts"); cpa.append(cp); sh.append(cpa);
+  if (isAdmin) {
+    sh.append(el("div", "sub", "إضافة عضو جديد"));
+    const f1 = el("div", "field"), l1 = el("label", null, "إيميل العضو"); l1.htmlFor = "m_email";
+    const i1 = el("input"); i1.id = "m_email"; i1.type = "email"; i1.dir = "ltr"; i1.style.textAlign = "right"; i1.autocapitalize = "none";
+    f1.append(l1, i1);
+    const f2 = el("div", "field"), l2 = el("label", null, "باسورد للعضو (اختياري، 6 حروف على الأقل)"); l2.htmlFor = "m_pass";
+    const i2 = el("input"); i2.id = "m_pass"; i2.type = "password"; i2.dir = "ltr"; i2.style.textAlign = "right"; i2.autocomplete = "new-password";
+    f2.append(l2, i2);
+    const add = el("button", "btn primary", "إضافة العضو");
+    add.onclick = () => addMember(i1, i2, add);
+    const a1 = el("div", "acts"); a1.append(add);
+    sh.append(f1, f2, el("div", "note", "لو سبت الباسورد فاضي هيتبعت للعضو رابط على إيميله يختار بيه باسورده بنفسه."), a1);
+    sh.append(el("div", "sub", "الأعضاء"));
+    const box = el("div"); box.id = "memberList"; sh.append(box);
+    if (SECURE && db) {
+      sh.append(el("div", "sub", "رفع بيانات العملاء للسيرفر"));
+      sh.append(el("div", "note", "اختار ملف clients.html (اللي فيه بيانات العملاء) من جهازك، والبيانات هتترفع للسيرفر والأرقام تتحمي للأدمن بس. بتعملها مرة واحدة."));
+      const fi = el("input"); fi.type = "file"; fi.accept = ".html,text/html"; fi.hidden = true;
+      const fb2 = el("button", "btn primary", "📂 اختيار ملف clients.html ورفعه");
+      fb2.onclick = () => fi.click();
+      fi.onchange = () => {
+        const f = fi.files && fi.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const m = String(rd.result).match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
+            const arr = m ? JSON.parse(m[1]) : null;
+            if (!Array.isArray(arr) || !arr.length || !arr[0].id) throw new Error("bad");
+            migrateToServer(fb2, arr);
+          } catch (e) { toast("الملف ده مفيهوش بيانات العملاء. اختار clients.html الأصلي"); }
+        };
+        rd.readAsText(f);
+        fi.value = "";
+      };
+      const fa = el("div", "acts"); fa.append(fb2, fi); sh.append(fa);
+    }
+    if (!SECURE && db) {
+      sh.append(el("div", "sub", "حماية الأرقام (نقل البيانات للسيرفر)"));
+      sh.append(el("div", "note", "بيرفع بيانات العملاء للسيرفر والأرقام في مجموعة خاصة بالأدمن بس. بعدها استخدم النسخة الفاضية من البيانات (clients-secure.html) وطبّق ملف firestore.rules."));
+      const mg = el("button", "btn", "⬆ رفع بيانات العملاء للسيرفر");
+      mg.onclick = () => migrateToServer(mg);
+      const ma = el("div", "acts"); ma.append(mg); sh.append(ma);
+    }
+  }
+  const acts = el("div", "acts");
+  const out = el("button", "btn danger", "تسجيل خروج");
+  out.onclick = () => { closeSh(true); doLogout(); };
+  const cl = el("button", "btn", "إغلاق"); cl.onclick = () => closeSh();
+  acts.append(out, cl); sh.append(acts);
+  openSh("shSettings");
+  if (isAdmin) loadMembers();
+}
+
+async function migrateToServer(btn, data) {
+  const src = data || BASE;
+  if (!confirm(`هيترفع ${src.length} عميل للسيرفر (الأرقام في مجموعة خاصة بالأدمن). العملية آمنة وممكن تتكرر. كمّل؟`)) return;
+  btn.disabled = true; toast("جاري الرفع… ماتقفلش الصفحة");
+  try {
+    const FV = firebase.firestore.FieldValue;
+    const ops = [];
+    src.forEach((r, ord) => {
+      const d = Object.assign({}, r, { ord }); const ph = d.phone; delete d.phone;
+      ops.push(b => b.set(db.collection("base").doc(r.id), d));
+      if (ph) ops.push(b => b.set(db.collection("phones").doc(r.id), { phone: ph }));
+    });
+    for (const [col, obj] of [["edits", edits], ["added", added]]) {
+      for (const [id, d] of Object.entries(obj)) {
+        if (d.phone == null) continue;
+        ops.push(b => b.set(db.collection("phones").doc(id), { phone: d.phone }));
+        ops.push(b => b.update(db.collection(col).doc(id), { phone: FV.delete() }));
+      }
+    }
+    ops.push(b => b.set(db.collection("meta").doc("base"), { at: Date.now(), count: src.length, by: me }));
+    for (let i = 0; i < ops.length; i += 400) {
+      const b = db.batch(); ops.slice(i, i + 400).forEach(f => f(b)); await b.commit();
+    }
+    toast(`تم رفع ${src.length.toLocaleString("ar-EG")} عميل ✅`);
+  } catch (e) { toast(errMsg(e)); }
+  btn.disabled = false;
+}
+
+async function loadMembers() {
+  const box = $("memberList"); if (!box) return;
+  box.textContent = "جاري التحميل…";
+  try {
+    const snap = await db.collection("members").get();
+    box.replaceChildren();
+    if (snap.empty) { box.append(el("div", "empty", "لسه مفيش أعضاء")); return; }
+    snap.forEach(d => {
+      const m = d.data();
+      const row = el("div", "member");
+      row.append(el("div", "em", m.email || d.id));
+      const rm = el("button", "rm", "حذف");
+      rm.onclick = async () => {
+        if (!confirm("حذف " + (m.email || "العضو") + " ؟ هيتمنع من الدخول وبيانات العملاء.")) return;
+        try { await db.collection("members").doc(d.id).delete(); toast("تم حذف العضو"); loadMembers(); }
+        catch (e) { toast(errMsg(e)); }
+      };
+      row.append(rm); box.append(row);
+    });
+  } catch (e) { box.textContent = errMsg(e); }
+}
+
+async function addMember(iEmail, iPass, btn) {
+  const email = iEmail.value.trim().toLowerCase(), typed = iPass.value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { toast("اكتب إيميل صحيح"); return; }
+  if (typed && typed.length < 6) { toast("الباسورد لازم 6 حروف أو أكتر"); return; }
+  const rnd = crypto.getRandomValues(new Uint8Array(18));
+  const pass = typed || Array.from(rnd, x => "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"[x % 54]).join("");
+  btn.disabled = true;
+  let sec = null;
+  try {
+    // نسخة تانية من Firebase عشان الأدمن يفضل داخل بحسابه
+    sec = firebase.initializeApp(FB_CONFIG, "sec" + Date.now());
+    const sa = sec.auth();
+    let uid;
+    try { uid = (await sa.createUserWithEmailAndPassword(email, pass)).user.uid; }
+    catch (e) {
+      if (e.code !== "auth/email-already-in-use") throw e;
+      if (!typed) throw { code: "exists-no-pass" };
+      try { uid = (await sa.signInWithEmailAndPassword(email, pass)).user.uid; }
+      catch (e2) { throw { code: "exists-wrong-pass" }; }
+    }
+    await sa.signOut();
+    await db.collection("members").doc(uid).set({ email, addedAt: Date.now(), addedBy: me });
+    iEmail.value = ""; iPass.value = "";
+    if (!typed) { try { await auth.sendPasswordResetEmail(email); toast("تمت الإضافة، واتبعتله رابط تعيين الباسورد"); } catch (e) { toast("اتضاف، بس الرابط ما اتبعتش: " + errMsg(e)); } }
+    else toast("تمت إضافة العضو");
+    loadMembers();
+  } catch (e) { toast(errMsg(e)); }
+  finally { btn.disabled = false; if (sec) sec.delete().catch(() => {}); }
+}
+
+function initCloud() {
+  $("btnLogin").onclick = doLogin;
+  $("lPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+  $("loginRetry").onclick = () => location.reload();
+  $("loginForgot").onclick = async () => {
+    const e = $("lEmail").value.trim();
+    if (!e) { loginMsg("اكتب الإيميل الأول"); return; }
+    if (!auth) { loginMsg("محتاج نت الأول"); return; }
+    try { await auth.sendPasswordResetEmail(e); loginMsg("لو الحساب موجود هيوصلك رابط تغيير الباسورد على الإيميل."); }
+    catch (er) { loginMsg(errMsg(er)); }
+  };
+  $("btnSettings").onclick = openSettings;
+  if (typeof firebase === "undefined") {
+    loginMsg("محتاج نت عشان يتحمّل نظام الدخول. افتح النت وجرّب تاني.", true);
+    $("btnLogin").disabled = true; return;
+  }
+  if (/^PASTE/.test(FB_CONFIG.apiKey)) {
+    loginMsg("إعدادات Firebase لسه ما اتحطتش في الملف.");
+    $("btnLogin").disabled = true; return;
+  }
+  firebase.initializeApp(FB_CONFIG);
+  auth = firebase.auth(); db = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+  auth.onAuthStateChanged(onUser);
+}
+
+/* ---------- تصدير Excel (.xlsx) بدون مكتبات ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const lh = Uint8Array.from([0x50,0x4b,3,4, 20,0, 0,8, 0,0, 0,0, 0x21,0, ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), 0,0]);
+    parts.push(lh, nb, data);
+    cen.push(Uint8Array.from([0x50,0x4b,1,2, 20,0, 20,0, 0,8, 0,0, 0,0, 0x21,0, ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), 0,0, 0,0, 0,0, 0,0, 0,0,0,0, ...u32(off)]), nb);
+    off += lh.length + nb.length + data.length;
+  }
+  const cenLen = cen.reduce((a, x) => a + x.length, 0);
+  parts.push(...cen, Uint8Array.from([0x50,0x4b,5,6, 0,0, 0,0, ...u16(files.length), ...u16(files.length), ...u32(cenLen), ...u32(off), 0,0]));
+  return new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+const xmlEsc = s => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").slice(0, 32000);
+function colName(i) { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; }
+function buildXlsx(rows) { // rows[0] = العناوين
+  const widths = rows[0].map((h, c) => ({ "الشيت": 14, "الكود": 9, "الاسم": 24, "التليفون": 17, "الموضوع": 18, "حالة العميل": 16, "متابعة العميل": 16, "الحملة": 14, "المحافظة": 14, "عنوان العميل": 26, "تفاصيل الموضوع": 45, "المتابعات": 45, "ملاحظات": 35, "تاريخ التحرير": 16, "تاريخ الاتصالات": 16 }[h] || 18));
+  const cols = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+  const sheetRows = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) =>
+    `<c r="${colName(ci)}${ri + 1}" t="inlineStr" s="${ri ? 2 : 1}"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`).join("") + "</row>").join("");
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  return zipStore([
+    ["[Content_Types].xml", X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ["_rels/.rels", X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml", X + `<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="العملاء" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels", X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml", X + `<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ["xl/worksheets/sheet1.xml", X + `<worksheet ${NS}><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${sheetRows}</sheetData><autoFilter ref="A1:${colName(rows[0].length - 1)}${rows.length}"/></worksheet>`]
+  ]);
+}
+async function exportExcel() {
+  if (!isAdmin) { toast("التصدير للأدمن بس"); return; }
+  if (!current.length) { toast("مفيش نتائج للتصدير"); return; }
+  try {
+    const cols = [["sheet","الشيت"],["code","الكود"],...FIELDS];
+    const blob = buildXlsx([cols.map(c => c[1])].concat(current.map(r => cols.map(c => outVal(r, c[0]) || ""))));
+    const name = "clients-" + new Date().toISOString().slice(0, 10) + ".xlsx";
+    await deliverFile(blob, name, current.length);
+  } catch (e) { toast("تعذر إنشاء ملف Excel، هصدّر CSV بدله"); exportCsv(); }
+}
+
+/* ---------- استيراد من Excel / CSV ---------- */
+function inflateJS(src) {   // فك ضغط deflate بالجافاسكربت (للأجهزة اللي مفيهاش DecompressionStream)
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  let pos = 0, bitbuf = 0, bitcnt = 0, out = new Uint8Array(src.length * 4 + 1024), op = 0;
+  const bits = n => { let v = bitbuf; while (bitcnt < n) { v |= src[pos++] << bitcnt; bitcnt += 8; } bitbuf = v >>> n; bitcnt -= n; return v & ((1 << n) - 1); };
+  const put = b => { if (op >= out.length) { const g = new Uint8Array(out.length * 2); g.set(out); out = g; } out[op++] = b; };
+  const build = (len, n) => {
+    const count = new Uint16Array(16), symbol = new Uint16Array(n), offs = new Uint16Array(16);
+    for (let i = 0; i < n; i++) count[len[i]]++;
+    for (let l = 1; l < 15; l++) offs[l + 1] = offs[l] + count[l];
+    for (let s = 0; s < n; s++) if (len[s]) symbol[offs[len[s]]++] = s;
+    return { count, symbol };
+  };
+  const decode = h => {
+    let code = 0, first = 0, index = 0;
+    for (let l = 1; l <= 15; l++) { code |= bits(1); const c = h.count[l]; if (code - c < first) return h.symbol[index + (code - first)]; index += c; first += c; first <<= 1; code <<= 1; }
+    throw new Error("inflate");
+  };
+  const codes = (lc, dc) => {
+    for (;;) {
+      let s = decode(lc);
+      if (s < 256) put(s);
+      else if (s === 256) return;
+      else { s -= 257; const len = LB[s] + bits(LE[s]), ds = decode(dc), dist = DB[ds] + bits(DE[ds]); for (let i = 0; i < len; i++) put(out[op - dist]); }
+    }
+  };
+  let fixed = null, last;
+  do {
+    last = bits(1); const type = bits(2);
+    if (type === 0) { bitbuf = 0; bitcnt = 0; const len = src[pos] | (src[pos + 1] << 8); pos += 4; for (let i = 0; i < len; i++) put(src[pos++]); }
+    else if (type === 1) {
+      if (!fixed) { const l = new Uint8Array(288); for (let i = 0; i < 288; i++) l[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8; fixed = [build(l, 288), build(new Uint8Array(30).fill(5), 30)]; }
+      codes(fixed[0], fixed[1]);
+    } else if (type === 2) {
+      const nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4, cl = new Uint8Array(19);
+      for (let i = 0; i < ncode; i++) cl[ORD[i]] = bits(3);
+      const lencode = build(cl, 19), ll = new Uint8Array(nlen + ndist);
+      for (let idx = 0; idx < nlen + ndist;) {
+        const sym = decode(lencode);
+        if (sym < 16) ll[idx++] = sym;
+        else { let len = 0, rep; if (sym === 16) { len = ll[idx - 1]; rep = 3 + bits(2); } else if (sym === 17) rep = 3 + bits(3); else rep = 11 + bits(7); while (rep--) ll[idx++] = len; }
+      }
+      codes(build(ll.subarray(0, nlen), nlen), build(ll.subarray(nlen), ndist));
+    } else throw new Error("inflate");
+  } while (!last);
+  return out.subarray(0, op);
+}
+async function inflateRaw(u8) {
+  if (typeof DecompressionStream !== "undefined") {
+    try {
+      const rs = new ReadableStream({ start(c) { c.enqueue(u8); c.close(); } });
+      return new Uint8Array(await new Response(rs.pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    } catch (e) {}
+  }
+  return inflateJS(u8);
+}
+function unzipEntries(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("zip");
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {};
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("zip");
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    out[name] = { method, data: u8.subarray(start, start + csize) };
+  }
+  return out;
+}
+async function entryText(ent) {
+  if (!ent) return "";
+  return new TextDecoder().decode(ent.method === 0 ? ent.data : await inflateRaw(ent.data));
+}
+const colIndex = L => L.split("").reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+async function readXlsx(buf) {
+  const z = unzipEntries(buf), P = new DOMParser(), xml = t => P.parseFromString(t, "application/xml");
+  const wb = xml(await entryText(z["xl/workbook.xml"]));
+  const rels = xml(await entryText(z["xl/_rels/workbook.xml.rels"]));
+  const relMap = {}; rels.querySelectorAll("Relationship").forEach(r => { relMap[r.getAttribute("Id")] = r.getAttribute("Target"); });
+  const ss = [];
+  if (z["xl/sharedStrings.xml"]) xml(await entryText(z["xl/sharedStrings.xml"])).querySelectorAll("si")
+    .forEach(si => ss.push([...si.querySelectorAll("t")].map(t => t.textContent).join("")));
+  const RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", out = [];
+  for (const sh of wb.querySelectorAll("sheet")) {
+    let t = relMap[sh.getAttribute("r:id") || sh.getAttributeNS(RNS, "id")]; if (!t) continue;
+    t = t.startsWith("/") ? t.slice(1) : "xl/" + t;
+    const doc = xml(await entryText(z[t])), rows = [];
+    doc.querySelectorAll("row").forEach(row => {
+      const arr = [];
+      row.querySelectorAll("c").forEach(c => {
+        const m = (c.getAttribute("r") || "").match(/^([A-Z]+)/), ci = m ? colIndex(m[1]) : arr.length, ty = c.getAttribute("t");
+        let v = "";
+        if (ty === "s") { const ve = c.querySelector("v"); v = ve ? (ss[+ve.textContent] || "") : ""; }
+        else if (ty === "inlineStr") v = [...c.querySelectorAll("is t")].map(x => x.textContent).join("");
+        else { const ve = c.querySelector("v"); v = ve ? ve.textContent : ""; }
+        arr[ci] = v;
+      });
+      rows.push(Array.from(arr, x => x == null ? "" : x));
+    });
+    out.push({ name: sh.getAttribute("name") || "", rows });
+  }
+  return out;
+}
+function parseCsv(text) {
+  text = text.replace(/^\ufeff/, "");
+  const first = text.split("\n")[0], delim = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(f); f = ""; }
+    else if (ch === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
+    else if (ch !== "\r") f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function parseWorkbook(file) {
+  const u8 = new Uint8Array(await file.arrayBuffer());
+  if (u8[0] === 0xD0 && u8[1] === 0xCF) throw new Error("xls");
+  if (u8[0] === 0x50 && u8[1] === 0x4B) return readXlsx(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength));
+  let txt; try { txt = new TextDecoder("utf-8", { fatal: true }).decode(u8); } catch (e) { txt = new TextDecoder("windows-1256").decode(u8); }
+  return [{ name: String(file.name || "").replace(/\.[^.]+$/, ""), rows: parseCsv(txt) }];
+}
+const HDR = {
+  sheet: ["الشيت", "شيت"], code: ["الكود", "كود"],
+  name: ["الاسم", "اسم العميل", "اسم", "name"],
+  phone: ["التليفون", "تليفون", "الموبايل", "موبايل", "رقم الموبايل", "رقم التليفون", "الهاتف", "هاتف", "phone", "mobile", "tel"],
+  subject: ["الموضوع", "موضوع"], status: ["حالة العميل", "الحالة", "حالة", "status"],
+  fu: ["متابعة العميل", "المتابعة"], campaign: ["الحملة", "حملة", "campaign"],
+  gov: ["المحافظة", "محافظة"], address: ["عنوان العميل", "العنوان", "عنوان"],
+  details: ["تفاصيل الموضوع", "التفاصيل", "تفاصيل"], followups: ["المتابعات", "متابعات"],
+  notes: ["ملاحظات", "ملاحظة", "notes", "note"], assignee: ["الموظف المختص", "الموظف"], branch: ["الفرع", "فرع"], nextFu: ["موعد المتابعة الجاية", "موعد المتابعة"], editDate: ["تاريخ التحرير"], callDate: ["تاريخ الاتصالات", "تاريخ الاتصال"]
+};
+function planImport(sheets) {
+  const lookup = {};
+  for (const [k, al] of Object.entries(HDR)) al.forEach(a => { lookup[norm(a).trim()] = k; });
+  const havePhone = new Set(), haveName = new Set();
+  ALL.forEach(r => { const k = digits(r.phone).slice(-10); if (k.length >= 7) havePhone.add(k); else if (r.name) haveName.add(norm(r.name).trim()); });
+  const fresh = [], per = {}, noHeader = []; let dups = 0, empty = 0;
+  for (const sh of sheets) {
+    const rows = sh.rows.filter(r => r && r.some(c => String(c || "").trim()));
+    if (!rows.length) continue;
+    const idx = {};
+    rows[0].forEach((h, i) => { const k = lookup[norm(h).trim()]; if (k && !(k in idx)) idx[k] = i; });
+    if (!("name" in idx) && !("phone" in idx)) { noHeader.push(sh.name); continue; }
+    for (const row of rows.slice(1)) {
+      const o = {};
+      for (const k in idx) o[k] = String(row[idx[k]] == null ? "" : row[idx[k]]).trim();
+      if (o.phone && /^1[0125]\d{8}$/.test(digits(o.phone)) && digits(o.phone) === o.phone) o.phone = "0" + o.phone;
+      for (const k of ["editDate", "callDate", "nextFu"]) if (/^\d{5}(\.\d+)?$/.test(o[k] || "")) o[k] = new Date(Math.round((parseFloat(o[k]) - 25569) * 864e5)).toISOString().slice(0, 10);
+      if (!o.name && !o.phone) { empty++; continue; }
+      const pk = digits(o.phone).slice(-10), nk = norm(o.name).trim();
+      if (pk.length >= 7 ? havePhone.has(pk) : (!pk && haveName.has(nk))) { dups++; continue; }
+      if (pk.length >= 7) havePhone.add(pk); else if (nk) haveName.add(nk);
+      o.sheet = o.sheet || sh.name || "مستورد";
+      fresh.push(o); per[o.sheet] = (per[o.sheet] || 0) + 1;
+    }
+  }
+  return { fresh, dups, empty, per, noHeader };
+}
+function showImportPlan(file, plan) {
+  const sh = $("shImport"); sh.replaceChildren();
+  sh.append(el("h2", null, "استيراد من Excel"));
+  const line = (k, v) => { const f = el("div", "field"); f.append(el("span", "k", k), el("div", "v", String(v))); sh.append(f); };
+  line("الملف", file.name);
+  line("عملاء جدد هيتضافوا", plan.fresh.length.toLocaleString("ar-EG"));
+  line("مكررين (نفس التليفون) هيتخطوا", plan.dups.toLocaleString("ar-EG"));
+  if (plan.empty) line("صفوف فاضية (من غير اسم ولا رقم)", plan.empty.toLocaleString("ar-EG"));
+  const per = Object.entries(plan.per);
+  if (per.length) line("حسب الشيت", per.map(([n, c]) => `${n}: ${c}`).join(" · "));
+  if (plan.noHeader.length) sh.append(el("div", "note", "الشيتات دي اتخطت لأن أول صف فيها مفيهوش عمود «الاسم» أو «التليفون»: " + plan.noHeader.join("، ")));
+  const acts = el("div", "acts");
+  if (plan.fresh.length) {
+    const go = el("button", "btn primary", `استيراد ${plan.fresh.length.toLocaleString("ar-EG")} عميل`);
+    go.onclick = () => { go.disabled = true; doImport(plan.fresh); };
+    acts.append(go);
+  }
+  const no = el("button", "btn", plan.fresh.length ? "إلغاء" : "إغلاق"); no.onclick = () => closeSh();
+  acts.append(no); sh.append(acts);
+  openSh("shImport");
+}
+function doImport(fresh) {
+  const base = Date.now(), counts = {}, recs = [];
+  ALL.forEach(r => { counts[r.sheet] = (counts[r.sheet] || 0) + 1; });
+  fresh.forEach((o, i) => {
+    counts[o.sheet] = (counts[o.sheet] || 0) + 1;
+    const id = "new-" + base + "-" + i;
+    recs.push(Object.assign({}, o, { id, code: o.code || ("N" + (base + i).toString(36).slice(-5).toUpperCase()) }, stamp()));
+  });
+  recs.forEach(r => { added[r.id] = r; });
+  refreshAll(); closeSh(true);
+  if (db) for (let i = 0; i < recs.length; i += 400) {
+    const b = db.batch();
+    recs.slice(i, i + 400).forEach(r => {
+      const d = Object.assign({}, r);
+      if (SECURE) { delete d.phone; if (r.phone) b.set(db.collection("phones").doc(r.id), { phone: r.phone }); }
+      b.set(db.collection("added").doc(r.id), d);
+    });
+    b.commit().catch(e => toast(errMsg(e)));
+  }
+  toast(`تم استيراد ${recs.length.toLocaleString("ar-EG")} عميل`);
+}
+async function onImportFile(file) {
+  if (!file) return;
+  if (!isAdmin) { toast("الاستيراد للأدمن بس"); return; }
+  toast("جاري قراءة الملف…");
+  try { showImportPlan(file, planImport(await parseWorkbook(file))); }
+  catch (e) {
+    const m = e && e.message;
+    toast(m === "xls" ? "ملفات xls القديمة مش مدعومة. احفظ الملف كـ xlsx من Excel وجرّب تاني"
+      : m === "nodecomp" ? "المتصفح ده مش بيدعم قراءة xlsx. احفظ الملف كـ CSV وجرّب"
+      : "مقدرتش أقرا الملف. اتأكد إنه xlsx أو csv");
+  }
+}
+
+/* ---------- تفريغ مكالمة وتوزيعها على الخانات ---------- */
+const toEnDigits = s => String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const DIGIT_WORDS = { "صفر": 0, "زيرو": 0, "واحد": 1, "واحده": 1, "اتنين": 2, "اثنين": 2, "تلاته": 3, "ثلاثه": 3, "اربعه": 4, "خمسه": 5, "سته": 6, "سبعه": 7, "تمانيه": 8, "ثمانيه": 8, "تسعه": 9 };
+function spokenToDigits(t) {
+  const toks = t.split(/\s+/), out = []; let run = [], raw = [];
+  const flush = () => { if (run.join("").length >= 8) out.push(run.join("")); else out.push(...raw); run = []; raw = []; };
+  for (const w of toks) {
+    const n = norm(w);
+    if (/^\d+$/.test(w)) { run.push(w); raw.push(w); }
+    else if (n in DIGIT_WORDS) { run.push(String(DIGIT_WORDS[n])); raw.push(w); }
+    else if (n === "و" && run.length) { raw.push(w); }
+    else { flush(); out.push(w); }
+  }
+  flush();
+  return out.join(" ");
+}
+const GOVS = [["القاهرة", ["القاهره", "مدينه نصر", "التجمع", "المعادي", "مصر الجديده", "الرحاب", "مدينتي", "الشروق", "شبرا", "حلوان"]],
+  ["الجيزة", ["الجيزه", "اكتوبر", "الشيخ زايد", "الهرم", "فيصل", "الدقي", "المهندسين", "امبابه", "العجوزه"]],
+  ["الإسكندرية", ["الاسكندريه", "اسكندريه", "سموحه", "العجمي"]], ["القليوبية", ["القليوبيه", "بنها", "شبرا الخيمه", "الخانكه"]],
+  ["الشرقية", ["الشرقيه", "الزقازيق", "العاشر من رمضان", "بلبيس"]], ["الدقهلية", ["الدقهليه", "المنصوره", "ميت غمر"]],
+  ["الغربية", ["الغربيه", "طنطا", "المحله"]], ["المنوفية", ["المنوفيه", "شبين الكوم", "مدينه السادات"]],
+  ["البحيرة", ["البحيره", "دمنهور", "كفر الدوار"]], ["كفر الشيخ", []], ["دمياط", []], ["بورسعيد", []], ["الإسماعيلية", ["الاسماعيليه"]],
+  ["السويس", []], ["شمال سيناء", ["العريش"]], ["جنوب سيناء", ["شرم الشيخ", "دهب"]], ["الفيوم", []], ["بني سويف", []], ["المنيا", []],
+  ["أسيوط", ["اسيوط"]], ["سوهاج", []], ["قنا", []], ["الأقصر", ["الاقصر"]], ["أسوان", ["اسوان"]], ["البحر الأحمر", ["البحر الاحمر", "الغردقه", "الغردقة"]],
+  ["الوادي الجديد", ["الخارجه"]], ["مطروح", ["مرسي مطروح", "الساحل الشمالي"]]];
+const NAME_STOP = new Set(["و", "من", "في", "عن", "عايز", "عاوز", "عايزه", "عاوزه", "بخصوص", "كنت", "بس", "ده", "دي", "انا", "اللي", "علي", "على", "ورقم", "رقم", "ساكن", "ساكنه", "عندي", "معايا", "اتصل", "كلمت", "مع"]);
+function parseCall(text) {
+  const t = spokenToDigits(toEnDigits(text).replace(/\s+/g, " ").trim()), nt = norm(t), out = {};
+  const flat = t.replace(/(\d)[\s\-.]+(?=\d)/g, "$1"), pm = flat.match(/(?:\+?20|0)?(1[0125]\d{8})(?!\d)/);
+  if (pm) out.phone = "+20" + pm[1];
+  const nm = t.match(/(?:اسمي|اسمى|اسم العميل|الاسم|معاك|معاكم|معاكي)\s*[:：]?\s*(?:(?:ال)?(?:استاذ|أستاذ|دكتور|مهندس|باشمهندس|حاج|الحاج|سيد|ست|مدام)\s+)?([\u0621-\u064A]+(?:\s+[\u0621-\u064A]+){0,3})/);
+  if (nm) {
+    const words = []; for (const w of nm[1].split(/\s+/)) { if (NAME_STOP.has(norm(w))) break; words.push(w); }
+    if (words.length) out.name = words.slice(0, 3).join(" ");
+  }
+  for (const [g, al] of GOVS) if (nt.includes(norm(g)) || al.some(a => nt.includes(norm(a)))) { out.gov = g; break; }
+  const am = t.match(/(?:عنواني|عنوانه|العنوان|ساكن(?:ه|ة)?(?:\s+(?:في|ب))?)\s*[:：]?\s*([^.،,\n]{3,60})/) || t.match(/(شارع\s+[^.،,\n]{2,50})/);
+  if (am) out.address = am[1].trim();
+  const tokens = new Set(nt.split(/\s+/));
+  for (const k of ["subject", "status", "campaign", "fu"]) {
+    let best = "";
+    for (const v of new Set(ALL.map(r => r[k]).filter(Boolean))) {
+      const nv = norm(v).trim();
+      if (nv && (nv.length >= 3 ? nt.includes(nv) : tokens.has(nv)) && nv.length > norm(best).length) best = v;
+    }
+    if (best) out[k] = best;
+  }
+  return out;
+}
+const dmy = () => { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+function distributeCall(text) {
+  text = text.trim();
+  if (text.length < 5) { toast("اكتب نص المكالمة الأول"); return; }
+  const p = parseCall(text), short = text.replace(/\s+/g, " ").slice(0, 160) + (text.length > 160 ? "…" : "");
+  const pk = digits(p.phone).slice(-10);
+  const hit = pk && ALL.find(r => digits(r.phone).slice(-10) === pk);
+  if (hit) {
+    const nums = [...String(hit.followups || "").matchAll(/^\s*(\d+)\s*-/gm)].map(m => +m[1]);
+    const next = (nums.length ? Math.max(...nums) : 0) + 1;
+    const pre = {};
+    for (const k of ["subject", "status", "campaign", "fu", "gov", "address"]) if (!hit[k] && p[k]) pre[k] = p[k];
+    if (!hit.details) pre.details = text;
+    pre.followups = (hit.followups ? vis(hit.followups).replace(/\s+$/, "") + "\n" : "") + `${next}- بتاريخ ${dmy()} من رقم ( بدون ) ${text.replace(/\s+/g, " ").slice(0, 800)}`;
+    openEdit(hit.id, pre);
+    toast(`العميل «${vis(hit.name) || (isAdmin ? hit.phone : "")}» موجود. الكلام اتضاف على متابعاته، راجع واحفظ`);
+    return;
+  }
+  const pre = Object.assign({}, p, { details: text.slice(0, 3000), followups: `1- بتاريخ ${dmy()} من رقم ( بدون ) تم التواصل: ${short}` });
+  openEdit(null, pre);
+  toast(`اتوزّع الكلام على ${Object.keys(p).length + 2} خانة. راجع واحفظ`);
+}
+let rec = null;
+function openCall() {
+  const sh = $("shCall"); sh.replaceChildren();
+  sh.append(el("h2", null, "تفريغ مكالمة"));
+  sh.append(el("div", "note", "اكتب أو الصق كلام المكالمة، أو اضغط مايك الكيبورد للإملاء الصوتي. هوزّع الكلام على خانات العميل وإنت بتراجعه قبل الحفظ."));
+  const f = el("div", "field"), l = el("label", null, "نص المكالمة"); l.htmlFor = "c_text";
+  const ta = el("textarea"); ta.id = "c_text"; ta.style.minHeight = "170px"; f.append(l, ta); sh.append(f);
+  const acts = el("div", "acts");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const mic = el("button", "btn", "🎤 تسجيل صوتي");
+    mic.onclick = () => {
+      if (rec) { rec.stop(); return; }
+      try {
+        rec = new SR(); rec.lang = "ar-EG"; rec.continuous = true; rec.interimResults = false;
+        rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ta.value += (ta.value ? " " : "") + e.results[i][0].transcript; };
+        rec.onerror = () => toast("التسجيل الصوتي مش متاح هنا. استخدم مايك الكيبورد");
+        rec.onend = () => { rec = null; mic.textContent = "🎤 تسجيل صوتي"; };
+        rec.start(); mic.textContent = "⏹ إيقاف";
+      } catch (e) { rec = null; toast("التسجيل الصوتي مش متاح هنا. استخدم مايك الكيبورد"); }
+    };
+    acts.append(mic);
+  }
+  const go = el("button", "btn primary", "توزيع على الخانات"); go.onclick = () => { if (rec) rec.stop(); distributeCall(ta.value); };
+  const cl = el("button", "btn", "إغلاق"); cl.onclick = () => { if (rec) rec.stop(); closeSh(); };
+  acts.append(go, cl); sh.append(acts);
+  openSh("shCall");
+}
+function initExtras() {
+  const fi = $("fileImport");
+  $("btnImport").onclick = () => { fi.value = ""; fi.click(); };
+  fi.onchange = () => onImportFile(fi.files && fi.files[0]);
+  $("btnCall").onclick = openCall;
+}
+
+/* ---------- ربط الأحداث ---------- */
+let qTimer;
+$("q").addEventListener("input", e => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { S.q = e.target.value.trim(); S.shown = 40; render(); }, 180);
+});
+$("more").onclick = () => { S.shown += 40; render(); };
+$("btnFilter").onclick = () => { fillFilters(); openSh("shFilter"); };
+$("fApply").onclick = () => {
+  S.status = $("fStatus").value; S.subject = $("fSubject").value;
+  S.campaign = $("fCampaign").value; S.fu = $("fFu").value;
+  S.assignee = $("fAssignee").value; S.branch = $("fBranch").value; S.due = $("fDue").value;
+  S.shown = 40; closeSh(); render();
+};
+const clearAll = () => {
+  Object.assign(S, { q: "", status: "", subject: "", campaign: "", fu: "", assignee: "", branch: "", due: "", shown: 40 });
+  $("q").value = ""; fillFilters(); render();
+};
+$("fReset").onclick = () => { clearAll(); closeSh(); };
+$("btnClear").onclick = clearAll;
+$("btnAdd").onclick = () => openEdit(null);
+$("btnDue").onclick = () => { S.due = S.due === "tl" ? "" : "tl"; S.shown = 40; render(); };
+$("btnExport").onclick = exportExcel;
+
+applyRole(); rebuild(); renderTabs(); render();
+initExtras();
+initCloud();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
